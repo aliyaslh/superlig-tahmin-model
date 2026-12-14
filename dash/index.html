@@ -1,0 +1,619 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.sl { font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.sl h1.sl-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-sm); }
+.sl h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.sl h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.sl p { margin: 0 0 var(--cds-gap-sm); line-height: 1.5; }
+.sl-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.sl-lead { font-size: var(--cds-font-size-body); max-width: 70ch; }
+.sl-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); margin: var(--cds-gap-lg) 0 var(--cds-gap-lg); }
+.sl-tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; padding: var(--cds-pad-sm) var(--cds-pad-md); color: var(--color-fg-muted); font: inherit; cursor: pointer; margin-bottom: -1px; }
+.sl-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); }
+.sl-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); margin-bottom: var(--cds-gap-lg); }
+.sl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-lg); }
+.sl-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); }
+.sl-tile .sl-num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; display: block; margin-top: var(--cds-gap-xs); }
+.sl-scroll { overflow-x: auto; }
+.sl table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.sl th { text-align: right; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.sl td { text-align: right; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.sl th.l, .sl td.l { text-align: left; }
+.sl td.sl-strong { font-weight: var(--cds-font-weight-medium); }
+.sl-form span { display: inline-block; width: 1.4em; text-align: center; border-radius: 3px; margin-right: 1px; color: var(--color-bg); font-size: 0.85em; }
+.sl-form .G { background: var(--color-ok); } .sl-form .B { background: var(--color-fg-muted); } .sl-form .M { background: var(--color-bad); }
+.sl-bar { display: flex; height: 14px; min-width: 120px; border-radius: 3px; overflow: hidden; }
+.sl-bar > span { display: block; height: 100%; }
+.sl-range { position: relative; height: 14px; min-width: 110px; }
+.sl-chart { position: relative; min-height: 120px; }
+.sl-chart svg { display: block; width: 100%; }
+.sl-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.sl-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 5; }
+.sl-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: end; margin-bottom: var(--cds-gap-md); }
+.sl-controls label { display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.sl-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
+.sl-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.sl details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.sl details p, .sl details li { font-size: var(--cds-font-size-caption); max-width: 80ch; }
+.sl-warn { color: var(--color-warn); }
+@media print { .sl-tabs { display: none; } .sl section[hidden] { display: block !important; } .sl section { break-before: page; } }
+</style>
+
+<div class="sl">
+  <header id="ozet">
+    <h1 class="sl-title">Süper Lig 2026-27 tahmin paneli</h1>
+    <p class="sl-lead">Şampiyonluk favorisi <b data-draw="fav-name">—</b>: kalan <b data-draw="n-remaining" data-source="model" data-field="n_remaining" data-row="0">—</b> maçın <b data-draw="n-sims" data-source="model" data-field="n_sims" data-row="0">—</b> simülasyonunda <b data-draw="fav-p">—</b> ihtimalle şampiyon oluyor. En yakın rakibi <b data-draw="second-name">—</b> (<b data-draw="second-p">—</b>). Düşme hattında en riskli takım <b data-draw="rel-name">—</b> (<b data-draw="rel-p">—</b>).</p>
+    <p class="sl-muted">Son işlenen maç tarihi: <span data-draw="through" data-source="model" data-field="data_through" data-row="0">—</span> · Hesaplanma: <span data-draw="generated" data-source="model" data-field="generated_at" data-row="0">—</span> · Yalnızca model tahminidir, bahis tavsiyesi değildir.</p>
+  </header>
+
+  <nav class="sl-tabs" role="tablist" aria-label="Bölümler">
+    <button class="sl-tab" role="tab" data-tab="lig-sonu" aria-selected="true">Lig sonu</button>
+    <button class="sl-tab" role="tab" data-tab="siralar" aria-selected="false">Sıra olasılıkları</button>
+    <button class="sl-tab" role="tab" data-tab="fikstur" aria-selected="false">Fikstür</button>
+    <button class="sl-tab" role="tab" data-tab="eslesme" aria-selected="false">Eşleşme analizi</button>
+    <button class="sl-tab" role="tab" data-tab="takim" aria-selected="false">Takım</button>
+    <button class="sl-tab" role="tab" data-tab="yontem" aria-selected="false">Yöntem</button>
+  </nav>
+
+  <!-- 1. Lig sonu -->
+  <section id="lig-sonu" class="sl-page">
+    <div class="sl-card" id="tablo-kart" data-embeddable>
+      <h2>Beklenen lig sonu tablosu</h2>
+      <p class="sl-muted">Kalan tüm maçlar binlerce kez simüle edildi. "Bekl. puan" simülasyonların ortalaması, aralık ise %10–%90 dilimidir. Sıralama beklenen puana göre.</p>
+      <div class="sl-scroll">
+        <table data-source="standings" data-row-key="team" aria-label="Beklenen lig sonu tablosu">
+          <thead><tr>
+            <th data-field="pos">Şu an</th>
+            <th class="l" data-field="team">Takım</th>
+            <th data-field="played">O</th>
+            <th data-field="pts">P</th>
+            <th data-field="gd">Av</th>
+            <th class="l" data-field="form">Son 5</th>
+            <th data-field="exp_pts">Bekl. puan</th>
+            <th class="l">%10–%90 aralığı</th>
+            <th data-field="p_title">Şampiyon %</th>
+            <th data-field="p_top2">İlk 2 %</th>
+            <th data-field="p_europe">İlk 4 %</th>
+            <th data-field="p_releg">Düşme %</th>
+          </tr></thead>
+          <tbody data-draw="standings-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Sıra olasılıkları -->
+  <section id="siralar" class="sl-page" hidden>
+    <div class="sl-card" id="sira-isi" data-embeddable>
+      <h2>Her takımın hangi sırada bitirme olasılığı</h2>
+      <p class="sl-muted">Hücredeki sayı, o takımın o sırada bitirdiği simülasyonların yüzdesi. Koyu = daha olası. Takımlar beklenen sıraya göre dizildi.</p>
+      <div class="sl-chart" data-draw="heatmap" data-source="positions standings" style="min-height:480px"></div>
+    </div>
+  </section>
+
+  <!-- 3. Fikstür -->
+  <section id="fikstur" class="sl-page" hidden>
+    <div class="sl-card" id="fikstur-kart" data-embeddable>
+      <h2>Kalan maçların tahmini</h2>
+      <div class="sl-controls">
+        <label>Hafta
+          <select class="dash-select" data-draw="round-select" aria-label="Hafta" data-source="fixtures"></select>
+        </label>
+      </div>
+      <div class="sl-legend"><span><i data-draw="lg-h"></i>Ev sahibi kazanır</span><span><i style="background:var(--cds-chart-muted)"></i>Beraberlik</span><span><i data-draw="lg-a"></i>Deplasman kazanır</span></div>
+      <div class="sl-scroll">
+        <table data-source="fixtures" data-row-key="id" aria-label="Haftanın maç tahminleri">
+          <thead><tr>
+            <th class="l" data-field="date">Tarih</th>
+            <th class="l" data-field="id">Maç</th>
+            <th class="l">Olasılık</th>
+            <th data-field="p_h">1 %</th>
+            <th data-field="p_d">X %</th>
+            <th data-field="p_a">2 %</th>
+            <th data-field="xg_h">xG ev</th>
+            <th data-field="xg_a">xG dep</th>
+            <th data-field="top_score">En olası skor</th>
+            <th data-field="swing" title="Sonucun bir takımın şampiyonluk, ilk 4 ya da düşme olasılığını ne kadar değiştirdiği (kazanırsa ile kaybederse arasındaki fark, puan)">Önem</th>
+            <th class="l" data-field="stake">Neler değişir</th>
+          </tr></thead>
+          <tbody data-draw="fixtures-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="sl-card" id="kritik-kart" data-embeddable>
+      <h2>Kritik maçlar</h2>
+      <p class="sl-muted">Sonucu bir takımın hedefini en çok değiştiren maçlar. Örnek: "kazanırsa %57, kaybederse %34" o takımın, o maçı kazandığı ve kaybettiği simülasyonlarda hedefe ulaşma oranıdır.</p>
+      <div class="sl-controls">
+        <label>Dönem
+          <select class="dash-select" data-draw="km-scope" aria-label="Dönem" data-source="keymatches"></select>
+        </label>
+      </div>
+      <div class="sl-scroll">
+        <table data-source="keymatches" data-row-key="id" aria-label="Kritik maçlar">
+          <thead><tr>
+            <th class="l" data-field="date">Tarih</th>
+            <th class="l" data-field="match">Maç</th>
+            <th class="l" data-field="team">Takım</th>
+            <th class="l" data-field="goal">Hedef</th>
+            <th data-field="p_if_win">Kazanırsa %</th>
+            <th data-field="p_if_draw">Berabere %</th>
+            <th data-field="p_if_loss">Kaybederse %</th>
+            <th data-field="swing">Fark</th>
+          </tr></thead>
+          <tbody data-draw="km-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Eşleşme -->
+  <section id="eslesme" class="sl-page" hidden>
+    <div class="sl-card" id="eslesme-kart" data-embeddable>
+      <h2>Eşleşme analizi: dallar ayrı ayrı</h2>
+      <p class="sl-muted">Herhangi iki takımı seçin. Her dal maçı kendi başına tahmin eder; "Birleşik" satırı sezon simülasyonunda kullanılan tahmindir. Şu an birleşik tahmin güç modeline eşittir, çünkü diğer dallar dış testte anlamlı katkı vermedi.</p>
+      <div class="sl-controls">
+        <label>Ev sahibi <select class="dash-select" data-draw="mu-home" aria-label="Ev sahibi" data-source="standings"></select></label>
+        <label>Deplasman <select class="dash-select" data-draw="mu-away" aria-label="Deplasman" data-source="standings"></select></label>
+      </div>
+      <div class="sl-legend"><span><i data-draw="lg-h2"></i>Ev sahibi kazanır</span><span><i style="background:var(--cds-chart-muted)"></i>Beraberlik</span><span><i data-draw="lg-a2"></i>Deplasman kazanır</span></div>
+      <div class="sl-chart" data-draw="mu-branches" data-source="matchups" style="min-height:190px"></div>
+      <p>Beklenen gol (birleşik): <b data-draw="mu-xg">—</b>. En olası skorlar: <span data-draw="mu-scores">—</span>.</p>
+      <p class="sl-muted">İkili eşleşme dalı, iki takımın 2019'dan bu yana oynadığı <b data-draw="mu-h2hn">—</b> maça dayanır. Yakın tarihli maçlar daha ağırdır ve az sayıda maç olduğunda dal, güç modeline doğru çekilir.</p>
+    </div>
+    <div class="sl-card" id="h2h-kart">
+      <h3>Son karşılaşmalar</h3>
+      <div class="sl-scroll">
+        <table data-source="h2h" data-row-key="pair,date" aria-label="Son karşılaşmalar">
+          <thead><tr><th class="l" data-field="date">Tarih</th><th class="l" data-field="home">Ev sahibi</th><th data-field="score">Skor</th><th class="l" data-field="away">Deplasman</th></tr></thead>
+          <tbody data-draw="h2h-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Takım -->
+  <section id="takim" class="sl-page" hidden>
+    <div class="sl-controls">
+      <label>Takım <select class="dash-select" data-draw="team-select" aria-label="Takım" data-source="standings"></select></label>
+    </div>
+    <div class="sl-grid" id="takim-ozet">
+      <div class="sl-tile"><span class="sl-muted">Şu anki puan</span><span class="sl-num" data-draw="t-pts">—</span></div>
+      <div class="sl-tile"><span class="sl-muted">Beklenen lig sonu puanı</span><span class="sl-num" data-draw="t-exp">—</span></div>
+      <div class="sl-tile"><span class="sl-muted">Kalan maçlardan beklenen puan</span><span class="sl-num" data-draw="t-xrem">—</span><span class="sl-muted">alınabilecek en fazla: <span data-draw="t-max">—</span></span></div>
+      <div class="sl-tile"><span class="sl-muted">Şampiyonluk ihtimali</span><span class="sl-num" data-draw="t-title">—</span></div>
+      <div class="sl-tile"><span class="sl-muted">Düşme ihtimali</span><span class="sl-num" data-draw="t-releg">—</span></div>
+    </div>
+    <div class="sl-card" id="takim-profil" data-embeddable>
+      <h2>Performans profili (AHP-TOPSIS)</h2>
+      <p class="sl-muted">Her çubuk takımın o göstergede ligdeki yerini gösterir: sol uç ligin en kötüsü, sağ uç en iyisi. Yenilen golde az olan iyidir. Bu sezonki göstergeler, az maç oynanmışken lig ortalamasına doğru çekilir. TOPSIS skoru: <b data-draw="t-topsis">—</b> (0–1, ideal takıma yakınlık).</p>
+      <div class="sl-chart" data-draw="t-kpis" data-source="standings ahp" style="min-height:260px"></div>
+    </div>
+    <div class="sl-card" id="takim-fikstur">
+      <h2>Kalan maçlar ve puan beklentisi</h2>
+      <p class="sl-muted">G/B/M seçili takımın bakış açısından verilmiştir. "Birikimli" sütunu, sezon sonuna kadar toplanması beklenen puanı gösterir.</p>
+      <div class="sl-scroll">
+        <table data-source="fixtures" data-row-key="id" aria-label="Takımın kalan maçları">
+          <thead><tr><th class="l" data-field="date">Tarih</th><th class="l" data-field="id">Maç</th><th class="l">Yer</th><th class="l">G / B / M</th><th>G %</th><th>B %</th><th>M %</th><th>Bekl. puan</th><th>Birikimli</th></tr></thead>
+          <tbody data-draw="t-fixtures"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Yöntem -->
+  <section id="yontem" class="sl-page" hidden>
+    <div class="sl-card" id="model-ozet">
+      <h2>Model nasıl çalışıyor?</h2>
+      <p>Her maç için iki takımın beklenen gol sayısı güç modelinden hesaplanır (diğer dallar karşılaştırma için ayrıca gösterilir), skor dağılımı çıkarılır ve sezonun geri kalanı <b data-draw="m-sims" data-source="model" data-field="n_sims" data-row="0">—</b> kez oynatılır. Geçmiş veri: <b data-draw="m-hist" data-source="model" data-field="n_history" data-row="0">—</b> maç (2019-20 sezonundan bugüne).</p>
+      <ol>
+        <li><b>Güç modeli:</b> Her takımın hücum ve savunma gücü, rakip kalitesine göre düzeltilerek çıkarılır (Dixon-Coles Poisson). Eski sezonlar da kullanılır ama ağırlıkları zamanla yarıya iner; yarı ömür <b data-draw="m-hl" data-source="model" data-field="half_life_days" data-row="0">—</b> gün. Ev sahibi avantajı, gol beklentisini <b data-draw="m-home" data-source="model" data-field="home_adv_pct" data-row="0">—</b>% artırıyor. Ligi yeni çıkan takımlar ortalamanın biraz altından başlatılır.</li>
+        <li><b>Performans dalı (AHP-TOPSIS):</b> 8 gösterge AHP ile ağırlıklandırılır (aşağıda). TOPSIS bunlardan her takım için 0–1 arası bir skor üretir. Eşleşme analizinde ayrı bir tahmin olarak gösterilir. Dış testte güç modeline anlamlı katkı vermediği için sezon simülasyonunda kullanılmaz (katsayı <b data-draw="m-gp" data-source="model" data-field="gamma_perf" data-row="0">—</b>).</li>
+        <li><b>İkili eşleşme dalı:</b> A ile B'nin geçmiş maçlarında, modelin beklediğinden ne kadar fazla ya da az gol attıkları ölçülür. Yakın maçlar daha ağır sayılır. Az maç varsa etki sıfıra doğru çekilir. Bu dal da yalnızca karşılaştırma için gösterilir, simülasyonda kullanılmaz (katsayı <b data-draw="m-gh" data-source="model" data-field="gamma_h2h" data-row="0">—</b>).</li>
+        <li><b>Bağlam dalı:</b> Teknik direktör değişiklikleri ve transferler izlenir, ama şu an tahmine katılmaz. 2019'dan bu yana 223 hoca değişikliğiyle yapılan dış testte, eski hoca dönemindeki maçları hafifletmek tahmini iyileştirmedi; model son maçlara zaten daha çok ağırlık veriyor. Transfer etkileri ise geçmiş veri olmadığı için ölçülemiyor.</li>
+      </ol>
+      <p class="sl-muted">Puan eşitliğinde simülasyon Süper Lig kuralını uygular: önce eşit puanlı takımların kendi aralarındaki maçlarda aldıkları puan, sonra bu maçlardaki averaj, sonra genel averaj ve atılan gol. Tahminlerdeki belirsizlik de simülasyona katılır: takım güçleri tek bir değer olarak değil, verinin izin verdiği aralıkta <b data-draw="m-draws" data-source="model" data-field="param_draws" data-row="0">—</b> farklı biçimde çekilir. Bu yüzden sezon sonu olasılıkları, tek bir güç tahminine göre daha temkinlidir. AHP tutarlılık oranı (CR): <b data-draw="m-cr" data-source="model" data-field="ahp_cr" data-row="0">—</b> (0,10'un altı tutarlı sayılır).</p>
+    </div>
+    <div class="sl-card" id="ahp-kart" data-embeddable>
+      <h2>AHP kriter ağırlıkları</h2>
+      <div class="sl-chart" data-draw="ahp-chart" data-source="ahp" style="min-height:230px"></div>
+    </div>
+    <div class="sl-card" id="backtest-kart" data-embeddable>
+      <h2>Geriye dönük test: hangi dal ne kadar işe yarıyor?</h2>
+      <p class="sl-muted">Dış test: 2023-24'ten bugüne her hafta, yalnızca o tarihe kadarki maçlarla tahmin edildi. Her sezonun ayarları yalnızca önceki sezonlardan seçildi (1.151 maç). Ölçüt RPS: düşük olan daha iyi. Güç modeli, lig ortalamasıyla tahmin etmekten açıkça daha iyi (0,197'ye karşı 0,227). Performans, ikili eşleşme ve pi-rating eklentilerinin hiçbiri anlamlı ek kazanç vermedi; en iyisi, güç + pi-rating topluluğu (ΔRPS −0,0008, %95 GA [−0,0026; +0,0009]). Bu yüzden simülasyon yalnızca güç modelini kullanıyor. Bahis piyasasıyla kıyas henüz yapılamadı.</p>
+      <div class="sl-chart" data-draw="bt-chart" data-source="backtest" style="min-height:240px"></div>
+    </div>
+    <div class="sl-card" id="olaylar-kart">
+      <h2>Bağlam olayları (teknik direktör ve transfer)</h2>
+      <p class="sl-muted">Her olay en az bir kaynakla doğrulandı (12.12.2026). Bu olaylar bilgi amaçlı gösterilir; dış testte katkıları kanıtlanamadığı için tahmine katılmıyor. Transfer etkileri (delta) uzman tahminidir; ileride kadro değeriyle ölçülebilir hale gelirse yeniden denenecek. Düzeltme: <code>data/events.json</code>.</p>
+      <div class="sl-scroll">
+        <table data-source="events" data-row-key="team,date,type" aria-label="Bağlam olayları">
+          <thead><tr><th class="l" data-field="date">Tarih</th><th class="l" data-field="team">Takım</th><th class="l" data-field="type">Tür</th><th class="l" data-field="note">Açıklama</th><th data-field="att_delta">Hücum etkisi</th><th data-field="def_delta">Savunma etkisi</th><th data-field="verified">Doğrulandı</th></tr></thead>
+          <tbody data-draw="events-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// Ortak yardımcılar ve seçim durumu
+window.SL = {
+  state: { home: null, away: null, team: null, round: null },
+  ok: (id) => { const s = dash.data(id); return s.status === 'ok' ? s.data : null; },
+  failed: (...ids) => ids.some((id) => dash.data(id).status === 'error'),
+  pct: (v) => (v == null ? '—' : (+v).toFixed(1) + '%'),
+  num: (v, d = 1) => (v == null ? '—' : (+v).toFixed(d)),
+  txt: (el, t) => { el.textContent = t; },
+  mark: (el, src, field, where, text) => {
+    const b = document.createElement('span');
+    b.dataset.source = src; b.dataset.field = field; if (where) b.dataset.where = where;
+    b.textContent = text; el.replaceChildren(b);
+  },
+  enc: (v) => encodeURIComponent(String(v)),
+  tip: (host) => {
+    let t = host.querySelector(':scope > .sl-tip');
+    if (!t) { t = document.createElement('div'); t.className = 'sl-tip'; t.hidden = true; host.appendChild(t); }
+    return t;
+  },
+  showTip: (host, t, ev, lines) => {
+    t.replaceChildren(...lines.map((l, i) => { const d = document.createElement('div'); d.textContent = l; if (i === 0) d.style.fontWeight = '600'; return d; }));
+    t.hidden = false;
+    const r = host.getBoundingClientRect();
+    let x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
+    if (x + t.offsetWidth > host.clientWidth) x = Math.max(0, ev.clientX - r.left - t.offsetWidth - 12);
+    t.style.left = x + 'px'; t.style.top = y + 'px';
+  },
+  wdl: (cells, colors) => {
+    const bar = document.createElement('div'); bar.className = 'sl-bar';
+    cells.forEach((v, i) => { const s = document.createElement('span'); s.style.width = v + '%'; s.style.background = colors[i]; bar.appendChild(s); });
+    return bar;
+  },
+  colors: () => [dash.colors[0], 'var(--cds-chart-muted)', dash.colors[1]],
+  byExp: (rows) => rows.slice().sort((a, b) => b.exp_pts - a.exp_pts),
+};
+</script>
+
+<script>
+// Sekmeler
+(function () {
+  const tabs = document.querySelectorAll('.sl-tab');
+  const pages = document.querySelectorAll('.sl-page');
+  function open(id) {
+    let found = false;
+    pages.forEach((p) => { if (p.id === id) found = true; });
+    if (!found) return;
+    pages.forEach((p) => { p.hidden = p.id !== id; });
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === id)));
+    dash.setLink(id);
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => open(t.dataset.tab)));
+  const h = (location.hash || '').slice(1);
+  if (h) open(h);
+  let prev = null;
+  window.addEventListener('beforeprint', () => { prev = [...pages].map((p) => p.hidden); pages.forEach((p) => { p.hidden = false; }); });
+  window.addEventListener('afterprint', () => { if (prev) pages.forEach((p, i) => { p.hidden = prev[i]; }); prev = null; });
+})();
+</script>
+
+<script>
+// Özet cümlesi ve model sayıları
+(function () {
+  const top = () => { const r = SL.ok('standings'); return r ? r.slice().sort((a, b) => b.p_title - a.p_title) : null; };
+  dash.draw('fav-name', (el) => { const r = top(); if (!r) return SL.txt(el, '—'); SL.mark(el, 'standings', 'team', 'team=' + SL.enc(r[0].team), r[0].team); });
+  dash.draw('fav-p', (el) => { const r = top(); if (!r) return SL.txt(el, '—'); SL.mark(el, 'standings', 'p_title', 'team=' + SL.enc(r[0].team), SL.pct(r[0].p_title)); });
+  dash.draw('second-name', (el) => { const r = top(); if (!r) return SL.txt(el, '—'); SL.mark(el, 'standings', 'team', 'team=' + SL.enc(r[1].team), r[1].team); });
+  dash.draw('second-p', (el) => { const r = top(); if (!r) return SL.txt(el, '—'); SL.mark(el, 'standings', 'p_title', 'team=' + SL.enc(r[1].team), SL.pct(r[1].p_title)); });
+  const rel = () => { const r = SL.ok('standings'); return r ? r.slice().sort((a, b) => b.p_releg - a.p_releg)[0] : null; };
+  dash.draw('rel-name', (el) => { const r = rel(); if (!r) return SL.txt(el, '—'); SL.mark(el, 'standings', 'team', 'team=' + SL.enc(r.team), r.team); });
+  dash.draw('rel-p', (el) => { const r = rel(); if (!r) return SL.txt(el, '—'); SL.mark(el, 'standings', 'p_releg', 'team=' + SL.enc(r.team), SL.pct(r.p_releg)); });
+  const m = (field, f) => (el) => { const r = SL.ok('model'); SL.txt(el, r ? f(r[0][field]) : '—'); };
+  dash.draw('m-draws', m('param_draws', (v) => String(v)));
+  const plain = (v) => String(v);
+  const big = (v) => d3.format(',')(v).replace(/,/g, '.');
+  dash.draw('n-remaining', m('n_remaining', plain));
+  dash.draw('n-sims', m('n_sims', big));
+  dash.draw('through', m('data_through', plain));
+  dash.draw('generated', m('generated_at', plain));
+  dash.draw('m-sims', m('n_sims', big));
+  dash.draw('m-hist', m('n_history', big));
+  dash.draw('m-hl', m('half_life_days', plain));
+  dash.draw('m-home', m('home_adv_pct', plain));
+  dash.draw('m-gp', m('gamma_perf', plain));
+  dash.draw('m-gh', m('gamma_h2h', plain));
+  dash.draw('m-cr', m('ahp_cr', plain));
+  ['lg-h', 'lg-h2'].forEach((n) => dash.draw(n, (el) => { el.style.background = dash.colors[0]; }));
+  ['lg-a', 'lg-a2'].forEach((n) => dash.draw(n, (el) => { el.style.background = dash.colors[1]; }));
+})();
+</script>
+
+<script>
+// Lig sonu tablosu
+dash.draw('standings-body', (tb) => {
+  const rows = SL.ok('standings');
+  if (!rows) {
+    const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 12; td.className = 'l';
+    td.textContent = SL.failed('standings') ? 'Tablo yüklenemedi.' : 'Yükleniyor…'; tr.appendChild(td); tb.replaceChildren(tr); return;
+  }
+  const maxP = d3.max(rows, (r) => r.pts_p90), minP = d3.min(rows, (r) => r.pts_p10);
+  const out = SL.byExp(rows).map((r) => {
+    const tr = document.createElement('tr');
+    const td = (t, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; if (t != null) c.textContent = t; tr.appendChild(c); return c; };
+    td(String(r.pos)); td(r.team, 'l sl-strong'); td(String(r.played)); td(String(r.pts)); td((r.gd > 0 ? '+' : '') + r.gd);
+    const f = td(null, 'l sl-form');
+    [...(r.form || '')].forEach((ch) => { const s = document.createElement('span'); s.className = ch; s.textContent = ch; f.appendChild(s); });
+    td(SL.num(r.exp_pts), 'sl-strong');
+    const rc = td(null, 'l');
+    const box = document.createElement('div'); box.className = 'sl-range';
+    const x = (v) => ((v - minP) / (maxP - minP || 1)) * 100;
+    const seg = document.createElement('span');
+    Object.assign(seg.style, { position: 'absolute', top: '5px', height: '4px', left: x(r.pts_p10) + '%', width: Math.max(1, x(r.pts_p90) - x(r.pts_p10)) + '%', background: dash.colors[0], opacity: '0.45', borderRadius: '2px' });
+    const dot = document.createElement('span');
+    Object.assign(dot.style, { position: 'absolute', top: '3px', width: '8px', height: '8px', marginLeft: '-4px', left: x(r.exp_pts) + '%', background: dash.colors[0], borderRadius: '50%' });
+    box.append(seg, dot); box.title = r.pts_p10 + '–' + r.pts_p90 + ' puan';
+    const lab = document.createElement('div'); lab.className = 'sl-muted'; lab.textContent = r.pts_p10 + '–' + r.pts_p90;
+    rc.append(box, lab);
+    td(SL.num(r.p_title)); td(SL.num(r.p_top2)); td(SL.num(r.p_europe)); td(SL.num(r.p_releg));
+    return tr;
+  });
+  tb.replaceChildren(...out);
+});
+</script>
+
+<script>
+// Sıra olasılıkları ısı haritası
+dash.draw('heatmap', (el) => {
+  const pos = SL.ok('positions'), st = SL.ok('standings');
+  if (!pos || !st) { el.replaceChildren(); el.textContent = SL.failed('positions', 'standings') ? 'Grafik yüklenemedi.' : '—'; return; }
+  const teams = st.slice().sort((a, b) => a.exp_pos - b.exp_pos).map((r) => r.team);
+  const n = teams.length, W = el.clientWidth || 600;
+  const svg = d3.create('svg').attr('role', 'img').attr('aria-label', 'Takım ve sıraya göre bitirme olasılığı ısı haritası');
+  const ml = 10 + d3.max(teams, (t) => t.length) * 7, mt = 22;
+  const cw = Math.max(14, (W - ml - 4) / n), ch = 24, H = mt + ch * n + 4;
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  const g = svg.append('g');
+  for (let p = 1; p <= n; p++) g.append('text').attr('x', ml + (p - 0.5) * cw).attr('y', 14).attr('text-anchor', 'middle').text(p);
+  teams.forEach((t, i) => g.append('text').attr('x', ml - 8).attr('y', mt + i * ch + ch / 2 + 4).attr('text-anchor', 'end').text(t));
+  const idx = new Map(teams.map((t, i) => [t, i]));
+  const tip = SL.tip(el);
+  g.selectAll('rect.c').data(pos.filter((d) => idx.has(d.team))).join('rect').attr('class', 'c')
+    .attr('x', (d) => ml + (d.pos - 1) * cw + 1).attr('y', (d) => mt + idx.get(d.team) * ch + 1)
+    .attr('width', cw - 2).attr('height', ch - 2).attr('rx', 2)
+    .style('fill', dash.colors[0]).style('fill-opacity', (d) => (d.p <= 0 ? 0.03 : 0.08 + 0.92 * Math.min(1, d.p / 60)))
+    .on('pointermove', (ev, d) => SL.showTip(el, tip, ev, [d.team, d.pos + '. sıra: ' + d.p.toFixed(1) + '%']))
+    .on('pointerleave', () => { tip.hidden = true; });
+  if (cw >= 26) g.selectAll('text.v').data(pos.filter((d) => idx.has(d.team) && d.p >= 5)).join('text').attr('class', 'v')
+    .attr('x', (d) => ml + (d.pos - 0.5) * cw).attr('y', (d) => mt + idx.get(d.team) * ch + ch / 2 + 4).attr('text-anchor', 'middle')
+    .style('fill', (d) => (d.p >= 35 ? 'var(--color-bg)' : 'var(--color-fg)')).style('pointer-events', 'none').text((d) => Math.round(d.p));
+  el.replaceChildren(svg.node(), tip);
+});
+</script>
+
+<script>
+// Fikstür
+dash.draw('round-select', (sel) => {
+  const fx = SL.ok('fixtures');
+  const rounds = fx ? [...new Set(fx.map((r) => r.round))].sort((a, b) => a - b) : [];
+  if (SL.state.round == null && rounds.length) SL.state.round = rounds[0];
+  sel.replaceChildren(...rounds.map((r) => new Option(r + '. hafta', String(r))));
+  if (SL.state.round != null) sel.value = String(SL.state.round);
+  sel.onchange = () => { SL.state.round = +sel.value; dash.draw('fixtures-body'); };
+});
+dash.draw('fixtures-body', (tb) => {
+  const fx = SL.ok('fixtures');
+  if (!fx) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 11; td.className = 'l'; td.textContent = SL.failed('fixtures') ? 'Fikstür yüklenemedi.' : 'Yükleniyor…'; tr.appendChild(td); tb.replaceChildren(tr); return; }
+  const rd = SL.state.round ?? d3.min(fx, (r) => r.round);
+  const cols = SL.colors();
+  tb.replaceChildren(...fx.filter((r) => r.round === rd).map((r) => {
+    const tr = document.createElement('tr');
+    const td = (t, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; if (t != null) c.textContent = t; tr.appendChild(c); return c; };
+    td(r.date.slice(0, 16), 'l'); td(r.id, 'l sl-strong');
+    td(null, 'l').appendChild(SL.wdl([r.p_h, r.p_d, r.p_a], cols));
+    td(SL.num(r.p_h)); td(SL.num(r.p_d)); td(SL.num(r.p_a)); td(SL.num(r.xg_h, 2)); td(SL.num(r.xg_a, 2)); td(r.top_score);
+    td(r.swing != null ? SL.num(r.swing) : '—'); td(r.stake || '', 'l');
+    return tr;
+  }));
+});
+dash.draw('km-scope', (sel) => {
+  const km = SL.ok('keymatches');
+  const scopes = km ? [...new Set(km.map((r) => r.scope))] : [];
+  if (SL.state.kmScope == null && scopes.length) SL.state.kmScope = scopes[0];
+  sel.replaceChildren(...scopes.map((x) => new Option(x)));
+  if (SL.state.kmScope != null) sel.value = SL.state.kmScope;
+  sel.onchange = () => { SL.state.kmScope = sel.value; dash.draw('km-body'); };
+});
+dash.draw('km-body', (tb) => {
+  const km = SL.ok('keymatches');
+  if (!km) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 8; td.className = 'l'; td.textContent = SL.failed('keymatches') ? 'Kritik maçlar yüklenemedi.' : 'Yükleniyor…'; tr.appendChild(td); tb.replaceChildren(tr); return; }
+  const sc = SL.state.kmScope ?? km[0]?.scope;
+  tb.replaceChildren(...km.filter((r) => r.scope === sc && r.swing >= 2).sort((a, b) => b.swing - a.swing).map((r) => {
+    const tr = document.createElement('tr');
+    const td = (t, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; if (t != null) c.textContent = t; tr.appendChild(c); return c; };
+    td(r.date, 'l'); td(r.match, 'l sl-strong'); td(r.team, 'l'); td(r.goal, 'l');
+    td(SL.num(r.p_if_win)); td(SL.num(r.p_if_draw)); td(SL.num(r.p_if_loss)); td(SL.num(r.swing), 'sl-strong');
+    return tr;
+  }));
+});
+</script>
+
+<script>
+// Eşleşme analizi
+(function () {
+  function teamOptions(sel, key, fallbackIdx) {
+    const st = SL.ok('standings');
+    const teams = st ? SL.byExp(st).map((r) => r.team) : [];
+    if (SL.state[key] == null && teams.length) SL.state[key] = teams[fallbackIdx];
+    sel.replaceChildren(...teams.map((t) => new Option(t)));
+    if (SL.state[key] != null) sel.value = SL.state[key];
+    sel.onchange = () => { SL.state[key] = sel.value; ['mu-branches', 'mu-xg', 'mu-scores', 'mu-h2hn', 'h2h-body'].forEach((d) => dash.draw(d)); };
+  }
+  dash.draw('mu-home', (sel) => teamOptions(sel, 'home', 0));
+  dash.draw('mu-away', (sel) => teamOptions(sel, 'away', 1));
+  const row = () => {
+    const mu = SL.ok('matchups'); if (!mu) return null;
+    return mu.find((r) => r.home === SL.state.home && r.away === SL.state.away) || null;
+  };
+  const where = (r) => 'id=' + SL.enc(r.id);
+  dash.draw('mu-branches', (el) => {
+    const r = row();
+    if (!r) { el.replaceChildren(); el.textContent = SL.failed('matchups') ? 'Eşleşmeler yüklenemedi.' : (SL.state.home && SL.state.home === SL.state.away ? 'İki farklı takım seçin.' : '—'); return; }
+    const lines = [['Güç modeli', 'base'], ['Performans (AHP-TOPSIS)', 'perf'], ['İkili eşleşme (' + r.h2h_n + ' maç)', 'h2h'], ['Birleşik (kullanılan)', 'final']];
+    const W = el.clientWidth || 600, lw = Math.min(190, W * 0.38), rh = 38, H = lines.length * rh + 6;
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+      .attr('aria-label', `${r.home} - ${r.away}: dört dalın galibiyet, beraberlik, mağlubiyet olasılıkları`);
+    const x = d3.scaleLinear([0, 100], [lw, W - 2]);
+    const cols = SL.colors(), tip = SL.tip(el);
+    lines.forEach(([lab, k], i) => {
+      const y = i * rh + 4, v = [r[k + '_h'], r[k + '_d'], r[k + '_a']];
+      svg.append('text').attr('x', 0).attr('y', y + 19).text(lab).style('font-weight', k === 'final' ? '600' : null).style('fill', k === 'final' ? 'var(--color-fg)' : null);
+      let acc = 0;
+      v.forEach((p, j) => {
+        const x0 = x(acc), x1 = x(acc + p); acc += p;
+        svg.append('rect').attr('x', x0).attr('y', y + 4).attr('width', Math.max(0, x1 - x0 - 1)).attr('height', 24).attr('rx', 2).style('fill', cols[j])
+          .on('pointermove', (ev) => SL.showTip(el, tip, ev, [lab, ['Ev sahibi kazanır', 'Beraberlik', 'Deplasman kazanır'][j] + ': ' + p.toFixed(1) + '%']))
+          .on('pointerleave', () => { tip.hidden = true; });
+        if (x1 - x0 > 34) svg.append('text').attr('x', (x0 + x1) / 2).attr('y', y + 20).attr('text-anchor', 'middle')
+          .style('fill', j === 1 ? 'var(--color-fg)' : 'var(--color-bg)').style('pointer-events', 'none').text(Math.round(p) + '%');
+      });
+    });
+    el.replaceChildren(svg.node(), tip);
+  });
+  dash.draw('mu-xg', (el) => {
+    const r = row(); if (!r) return SL.txt(el, '—');
+    const a = document.createElement('span'); a.dataset.source = 'matchups'; a.dataset.field = 'xg_h'; a.dataset.where = where(r); a.textContent = r.xg_h.toFixed(2);
+    const b = document.createElement('span'); b.dataset.source = 'matchups'; b.dataset.field = 'xg_a'; b.dataset.where = where(r); b.textContent = r.xg_a.toFixed(2);
+    el.replaceChildren(r.home + ' ', a, ' – ', b, ' ' + r.away);
+  });
+  dash.draw('mu-scores', (el) => { const r = row(); if (!r) return SL.txt(el, '—'); SL.mark(el, 'matchups', 'scores', where(r), r.scores); });
+  dash.draw('mu-h2hn', (el) => { const r = row(); if (!r) return SL.txt(el, '—'); SL.mark(el, 'matchups', 'h2h_n', where(r), String(r.h2h_n)); });
+  dash.draw('h2h-body', (tb) => {
+    const hh = SL.ok('h2h');
+    const msg = (t) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 4; td.className = 'l'; td.textContent = t; tr.appendChild(td); tb.replaceChildren(tr); };
+    if (!hh) return msg(SL.failed('h2h') ? 'Geçmiş maçlar yüklenemedi.' : 'Yükleniyor…');
+    const pair = [SL.state.home, SL.state.away].filter(Boolean);
+    const list = hh.filter((r) => { const p = r.pair.split('|'); return pair.length === 2 && p.includes(pair[0]) && p.includes(pair[1]) && pair[0] !== pair[1]; });
+    if (!list.length) return msg('2019\'dan bu yana Süper Lig\'de karşılaşmadılar.');
+    tb.replaceChildren(...list.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = SL.enc(r.pair) + ',' + SL.enc(r.date);
+      [[r.date, 'l'], [r.home, 'l'], [r.score, 'sl-strong'], [r.away, 'l']].forEach(([t, c]) => { const td = document.createElement('td'); td.className = c; td.textContent = t; tr.appendChild(td); });
+      return tr;
+    }));
+  });
+})();
+</script>
+
+<script>
+// Takım sekmesi
+(function () {
+  const team = () => { const st = SL.ok('standings'); return st ? st.find((r) => r.team === SL.state.team) || null : null; };
+  const deps = ['t-pts', 't-exp', 't-xrem', 't-max', 't-title', 't-releg', 't-topsis', 't-kpis', 't-fixtures'];
+  dash.draw('team-select', (sel) => {
+    const st = SL.ok('standings');
+    const teams = st ? st.slice().sort((a, b) => a.pos - b.pos).map((r) => r.team) : [];
+    if (SL.state.team == null && teams.length) SL.state.team = teams[0];
+    sel.replaceChildren(...teams.map((t) => new Option(t)));
+    if (SL.state.team) sel.value = SL.state.team;
+    sel.onchange = () => { SL.state.team = sel.value; deps.forEach((d) => dash.draw(d)); };
+  });
+  const tile = (field, fmt) => (el) => { const r = team(); if (!r) return SL.txt(el, '—'); SL.mark(el, 'standings', field, 'team=' + SL.enc(r.team), fmt(r[field])); };
+  dash.draw('t-pts', tile('pts', String));
+  dash.draw('t-exp', tile('exp_pts', (v) => SL.num(v)));
+  dash.draw('t-xrem', tile('xpts_remaining', (v) => SL.num(v)));
+  dash.draw('t-max', tile('max_pts_remaining', String));
+  dash.draw('t-title', tile('p_title', SL.pct));
+  dash.draw('t-releg', tile('p_releg', SL.pct));
+  dash.draw('t-topsis', tile('topsis', (v) => (+v).toFixed(3)));
+
+  dash.draw('t-kpis', (el) => {
+    const st = SL.ok('standings'), ahp = SL.ok('ahp'), r = team();
+    if (!st || !ahp || !r) { el.replaceChildren(); el.textContent = SL.failed('standings', 'ahp') ? 'Profil yüklenemedi.' : '—'; return; }
+    const W = el.clientWidth || 600, lw = Math.min(230, W * 0.45), rh = 30, H = ahp.length * rh + 8;
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', r.team + ' performans göstergelerinin lig içindeki yeri');
+    const tip = SL.tip(el);
+    ahp.forEach((c, i) => {
+      const f = 'kpi_' + c.key, vals = st.map((s) => s[f]);
+      const lo = d3.min(vals), hi = d3.max(vals), v = r[f];
+      let score = hi === lo ? 0.5 : (v - lo) / (hi - lo);
+      if (c.kind === 'Maliyet') score = 1 - score;
+      const rank = 1 + vals.filter((x) => (c.kind === 'Maliyet' ? x < v : x > v)).length;
+      const y = i * rh + 4, x0 = lw, x1 = W - 60;
+      svg.append('text').attr('x', 0).attr('y', y + 16).text(c.criterion + ' (' + c.weight.toFixed(1) + '%)');
+      svg.append('rect').attr('x', x0).attr('y', y + 6).attr('width', x1 - x0).attr('height', 12).attr('rx', 2).style('fill', 'var(--cds-chart-grid)');
+      svg.append('rect').attr('x', x0).attr('y', y + 6).attr('width', Math.max(2, (x1 - x0) * score)).attr('height', 12).attr('rx', 2).style('fill', dash.colors[0])
+        .on('pointermove', (ev) => SL.showTip(el, tip, ev, [c.criterion, 'Değer: ' + (+v).toFixed(2), 'Lig sırası: ' + rank + ' / ' + st.length]))
+        .on('pointerleave', () => { tip.hidden = true; });
+      svg.append('text').attr('x', W - 2).attr('y', y + 16).attr('text-anchor', 'end').text((+v).toFixed(2) + ' · ' + rank + '.');
+    });
+    el.replaceChildren(svg.node(), tip);
+  });
+
+  dash.draw('t-fixtures', (tb) => {
+    const fx = SL.ok('fixtures'), r = team();
+    const msg = (t) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 9; td.className = 'l'; td.textContent = t; tr.appendChild(td); tb.replaceChildren(tr); };
+    if (!fx || !r) return msg(SL.failed('fixtures', 'standings') ? 'Fikstür yüklenemedi.' : 'Yükleniyor…');
+    let cum = r.pts;
+    const cols = SL.colors();
+    tb.replaceChildren(...fx.filter((m) => m.home === r.team || m.away === r.team).map((m) => {
+      const home = m.home === r.team;
+      const w = home ? m.p_h : m.p_a, d = m.p_d, l = home ? m.p_a : m.p_h, xp = home ? m.xpts_h : m.xpts_a;
+      cum += xp;
+      const tr = document.createElement('tr');
+      const td = (t, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; if (t != null) c.textContent = t; tr.appendChild(c); return c; };
+      td(m.date.slice(0, 10), 'l'); td(m.id, 'l sl-strong'); td(home ? 'İç saha' : 'Deplasman', 'l');
+      td(null, 'l').appendChild(SL.wdl([w, d, l], [dash.colors[0], 'var(--cds-chart-muted)', 'var(--color-bad)']));
+      td(SL.num(w)); td(SL.num(d)); td(SL.num(l)); td(xp.toFixed(2)); td(cum.toFixed(1), 'sl-strong');
+      return tr;
+    }));
+  });
+})();
+</script>
+
+<script>
+// Yöntem: AHP, geriye dönük test, olaylar
+dash.draw('ahp-chart', (el) => {
+  const a = SL.ok('ahp');
+  if (!a) { el.replaceChildren(); el.textContent = SL.failed('ahp') ? 'Yüklenemedi.' : '—'; return; }
+  const rows = a.slice().sort((x, y) => y.weight - x.weight);
+  const W = el.clientWidth || 600, lw = Math.min(250, W * 0.5), rh = 26, H = rows.length * rh + 6;
+  const x = d3.scaleLinear([0, d3.max(rows, (r) => r.weight)], [lw, W - 50]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'AHP kriter ağırlıkları');
+  rows.forEach((r, i) => {
+    const y = i * rh + 3;
+    svg.append('text').attr('x', 0).attr('y', y + 15).text(r.criterion);
+    svg.append('rect').attr('x', lw).attr('y', y + 4).attr('width', Math.max(1, x(r.weight) - lw)).attr('height', 14).attr('rx', 2).style('fill', dash.colors[0]);
+    svg.append('text').attr('x', x(r.weight) + 6).attr('y', y + 15).text(r.weight.toFixed(1) + '%');
+  });
+  el.replaceChildren(svg.node());
+});
+dash.draw('bt-chart', (el) => {
+  const b = SL.ok('backtest');
+  if (!b) { el.replaceChildren(); el.textContent = SL.failed('backtest') ? 'Yüklenemedi.' : '—'; return; }
+  const W = el.clientWidth || 600, lw = Math.min(260, W * 0.5), rh = 28, H = b.length * rh + 30;
+  const ext = d3.extent(b, (r) => r.rps);
+  const x = d3.scaleLinear([ext[0] - 0.002, ext[1] + 0.002], [lw, W - 56]).nice();
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Modellerin geriye dönük test RPS değerleri, düşük daha iyi');
+  const tip = SL.tip(el);
+  svg.append('g').attr('transform', `translate(0,${H - 22})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - lw) / 90))).tickFormat(d3.format('.3f')))
+    .call((g) => g.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+  const best = d3.min(b, (r) => r.rps);
+  b.forEach((r, i) => {
+    const y = i * rh + 4;
+    svg.append('line').attr('x1', lw).attr('x2', W - 56).attr('y1', y + 10).attr('y2', y + 10).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('text').attr('x', 0).attr('y', y + 14).text(r.model);
+    svg.append('circle').attr('cx', x(r.rps)).attr('cy', y + 10).attr('r', 6).style('fill', r.rps === best ? dash.colors[0] : 'var(--cds-chart-muted)')
+      .on('pointermove', (ev) => SL.showTip(el, tip, ev, [r.model, 'RPS: ' + r.rps.toFixed(4)])).on('pointerleave', () => { tip.hidden = true; });
+    svg.append('text').attr('x', x(r.rps) + 10).attr('y', y + 14).text(r.rps.toFixed(4));
+  });
+  el.replaceChildren(svg.node(), tip);
+});
+dash.draw('events-body', (tb) => {
+  const e = SL.ok('events');
+  if (!e) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.className = 'l'; td.textContent = SL.failed('events') ? 'Yüklenemedi.' : 'Yükleniyor…'; tr.appendChild(td); tb.replaceChildren(tr); return; }
+  tb.replaceChildren(...e.slice().sort((a, b) => (a.date < b.date ? -1 : 1)).map((r) => {
+    const tr = document.createElement('tr');
+    [[r.date, 'l'], [r.team, 'l sl-strong'], [r.type, 'l'], [r.note, 'l'], [(+r.att_delta).toFixed(2), ''], [(+r.def_delta).toFixed(2), ''], [r.verified, '']]
+      .forEach(([t, c]) => { const td = document.createElement('td'); if (c) td.className = c; td.textContent = t; tr.appendChild(td); });
+    return tr;
+  }));
+});
+</script>

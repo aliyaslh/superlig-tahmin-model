@@ -1,0 +1,85 @@
+{
+ "_aciklama": "Otomatik üretilir. Üretim ayarları (half_life_days, ridge, gamma_perf, gamma_h2h) evaluate.py iç içe dış testinden; bağımsız dal ayarları backtest.py'den gelir.",
+ "half_life_days": 120,
+ "gamma_perf": 0.0,
+ "gamma_h2h": 0.0,
+ "beta_perf_standalone": 0.5,
+ "h2h_standalone_prior": 48.0,
+ "_rapor": {
+  "not": "Örneklem içi seçim (iyimser). Üretim ayarlarını evaluate.py iç içe dış testle belirler.",
+  "in_sample_secim": {
+   "half_life_days": 180,
+   "gamma_perf": 0.1,
+   "gamma_h2h": 0.15
+  },
+  "n_matches": 1151,
+  "seasons": [
+   2023,
+   2024,
+   2025,
+   2026
+  ],
+  "rps_naive_frequencies": 0.22706353633489107,
+  "rps_by_half_life": {
+   "120": 0.19709993346284668,
+   "180": 0.19703639231069772,
+   "240": 0.19739119402044752,
+   "365": 0.19827725928887613,
+   "540": 0.19927186490655804
+  },
+  "rps_base_model": 0.19703639231069772,
+  "rps_base_plus_perf": 0.19641059362497834,
+  "rps_base_plus_h2h": 0.19703639231069772,
+  "rps_final": 0.19636171674270642,
+  "rps_perf_standalone": 0.19628213935487965,
+  "rps_h2h_standalone": 0.1968598575705964,
+  "grid": {
+   "gp=0.0,gh=0.0": 0.19703639231069772,
+   "gp=0.0,gh=0.15": 0.19706679079157324,
+   "gp=0.0,gh=0.3": 0.1972557951697869,
+   "gp=0.0,gh=0.5": 0.19773998080898286,
+   "gp=0.0,gh=0.75": 0.19868994475503185,
+   "gp=0.05,gh=0.0": 0.19641059362497834,
+   "gp=0.05,gh=0.15": 0.19640053083740303,
+   "gp=0.05,gh=0.3": 0.19654489899142286,
+   "gp=0.05,gh=0.5": 0.19696405333459485,
+   "gp=0.05,gh=0.75": 0.19782562288186656,
+   "gp=0.1,gh=0.0": 0.1964144819540004,
+   "gp=0.1,gh=0.15": 0.19636171674270642,
+   "gp=0.1,gh=0.3": 0.1964587607644566,
+   "gp=0.1,gh=0.5": 0.1968086336959112,
+   "gp=0.1,gh=0.75": 0.19757549211012776,
+   "gp=0.15,gh=0.0": 0.19696176049172592,
+   "gp=0.15,gh=0.15": 0.1968656804963236,
+   "gp=0.15,gh=0.3": 0.19691446445766617,
+   "gp=0.15,gh=0.5": 0.1971932958529054,
+   "gp=0.15,gh=0.75": 0.19786241809338545,
+   "gp=0.2,gh=0.0": 0.1979693868991073,
+   "gp=0.2,gh=0.15": 0.19783055991701243,
+   "gp=0.2,gh=0.3": 0.19783145958917553,
+   "gp=0.2,gh=0.5": 0.19803941369605077,
+   "gp=0.2,gh=0.75": 0.19861040595000742,
+   "gp=0.3,gh=0.0": 0.20106579222386892,
+   "gp=0.3,gh=0.15": 0.2008458015875741,
+   "gp=0.3,gh=0.3": 0.200755172245588,
+   "gp=0.3,gh=0.5": 0.2008267053473275,
+   "gp=0.3,gh=0.75": 0.20120728116421532
+  }
+ },
+ "_kaynak": {
+  "backtest.py": "2026-12-12 21:31",
+  "evaluate.py": "2026-12-12 21:31"
+ },
+ "ridge": 2.0,
+ "_karar": {
+  "performans_h2h_dallari": "kapalı: dış testte anlamlı kazanç yok",
+  "pi_rating_toplulugu": "aday (anlamlı değil, tahmin hattında yok)",
+  "sicaklik": "uygulanmıyor (anlamlı değil)",
+  "secim_disi_aday": {
+   "gp": 0.05,
+   "gh": 0.0,
+   "temp": 0.95,
+   "w_ensemble": 0.65
+  }
+ }
+}

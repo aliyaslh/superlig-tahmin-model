@@ -1,0 +1,154 @@
+{
+ "_aciklama": "Model ayarları. backtest.py bazı değerleri kalibre edip config_calibrated.json yazar; run.py varsa onu kullanır.",
+ "half_life_days": 240,
+ "ridge": 3.0,
+ "promoted_prior": {
+  "att": -0.2,
+  "def": -0.2
+ },
+ "coach_prev_factor": 1.0,
+ "event_k": 6,
+ "kpi_shrink_games": 4,
+ "prior_season_decay": 0.5,
+ "missing_prior_ppg": 0.9,
+ "gamma_perf": 0.1,
+ "gamma_h2h": 0.3,
+ "beta_perf_standalone": 0.35,
+ "h2h_half_life_days": 730,
+ "h2h_shrink": 3.0,
+ "h2h_standalone_prior": 3.0,
+ "n_sims": 20000,
+ "relegation_spots": 3,
+ "europe_spots": 4,
+ "seed": 42,
+ "ahp": {
+  "criteria": [
+   {
+    "key": "ppg",
+    "label": "Maç başı puan (bu sezon)",
+    "type": "benefit"
+   },
+   {
+    "key": "gd",
+    "label": "Maç başı averaj",
+    "type": "benefit"
+   },
+   {
+    "key": "gf",
+    "label": "Maç başı atılan gol",
+    "type": "benefit"
+   },
+   {
+    "key": "ga",
+    "label": "Maç başı yenilen gol",
+    "type": "cost"
+   },
+   {
+    "key": "form",
+    "label": "Son 6 maç formu (puan/maç)",
+    "type": "benefit"
+   },
+   {
+    "key": "away",
+    "label": "Deplasman puan/maç",
+    "type": "benefit"
+   },
+   {
+    "key": "prior",
+    "label": "Önceki sezonlar (yakın olan ağır)",
+    "type": "benefit"
+   },
+   {
+    "key": "rating",
+    "label": "Rakip-düzeltmeli güç (model)",
+    "type": "benefit"
+   }
+  ],
+  "_aciklama": "Saaty 1-9 ölçeğinde ikili karşılaştırma matrisi. M[i][j] = i kriterinin j'ye göre önemi. M[j][i]=1/M[i][j] olmalı. Tutarlılık oranı (CR) < 0.10 olmalı.",
+  "pairwise": [
+   [
+    1.0,
+    1.0,
+    3.0,
+    3.0,
+    2.0,
+    4.0,
+    3.0,
+    0.5
+   ],
+   [
+    1.0,
+    1.0,
+    3.0,
+    3.0,
+    2.0,
+    4.0,
+    3.0,
+    0.5
+   ],
+   [
+    0.3333,
+    0.3333,
+    1.0,
+    1.0,
+    0.5,
+    2.0,
+    1.0,
+    0.25
+   ],
+   [
+    0.3333,
+    0.3333,
+    1.0,
+    1.0,
+    0.5,
+    2.0,
+    1.0,
+    0.25
+   ],
+   [
+    0.5,
+    0.5,
+    2.0,
+    2.0,
+    1.0,
+    3.0,
+    2.0,
+    0.3333
+   ],
+   [
+    0.25,
+    0.25,
+    0.5,
+    0.5,
+    0.3333,
+    1.0,
+    0.5,
+    0.2
+   ],
+   [
+    0.3333,
+    0.3333,
+    1.0,
+    1.0,
+    0.5,
+    2.0,
+    1.0,
+    0.25
+   ],
+   [
+    2.0,
+    2.0,
+    4.0,
+    4.0,
+    3.0,
+    5.0,
+    4.0,
+    1.0
+   ]
+  ]
+ },
+ "param_draws": 200,
+ "event_delta_scale": 0.0,
+ "_baglam_karari": "Adım 6 (2026-12-13): 223 geçmiş hoca değişikliğiyle iç içe dış testte, eski hoca maçlarını hafifletmek kazanç vermedi (×0,6: RPS +0,0009 daha kötü). Transfer deltaları geçmiş veri olmadığı için ölçülemiyor. Sadelik kuralı gereği ikisi de kapalı (coach_prev_factor=1.0, event_delta_scale=0.0); olaylar panelde bilgi olarak kalır."
+}
